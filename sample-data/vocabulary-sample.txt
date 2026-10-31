@@ -1,0 +1,20 @@
+# Office English Builder sample list (UTF-8)
+# Format: English word - Hindi meaning
+# Lines starting with # or // are ignored.
+
+sign off - अंतिम स्वीकृति देना
+rollback - वापस पिछली स्थिति में लाना
+hotfix - तुरंत किया गया छोटा सुधार
+test case - परीक्षण मामला
+bug report - दोष रिपोर्ट
+user story - उपयोगकर्ता की आवश्यकता की कहानी
+retrospective - पुनरावलोकन बैठक
+stand-up - दैनिक संक्षिप्त बैठक
+scope creep - परियोजना के दायरे का अनियंत्रित विस्तार
+bottleneck - अवरोध या रुकावट
+mitigation - जोखिम कम करने की कार्रवाई
+postmortem - घटना के बाद का विश्लेषण
+traceability - आवश्यकता से परीक्षण तक का संबंध दर्ज होना
+deliverable - सौंपने योग्य परिणाम
+action item - कार्रवाई बिंदु
+quality gate - गुणवत्ता जाँच का चरण

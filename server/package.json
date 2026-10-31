@@ -1,0 +1,14 @@
+{
+  "name": "office-english-builder-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Secure AI proxy for Office English Builder. API keys stay on the server.",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
