@@ -118,7 +118,7 @@ export function SpeakScreen() {
           : 'Speech recognition needs a development build',
         Platform.OS === 'web'
           ? 'Use a supported browser such as Chrome or Edge over HTTPS (localhost works). You can still listen and practise aloud without scoring.'
-          : 'Text-to-speech works here, but the speech-recognition module is native and is not included in Expo Go. Build the APK or a development build to use it.',
+          : 'Text-to-speech works here, but speech recognition requires a native development build.',
       );
       return;
     }
@@ -129,7 +129,7 @@ export function SpeakScreen() {
         'Microphone permission needed',
         Platform.OS === 'web'
           ? 'Allow microphone access in your browser, then try again. You can still listen and practise aloud without scoring.'
-          : 'Allow microphone and speech-recognition permission in Android settings, then try again. You can still listen and practise aloud without scoring.',
+          : 'Allow microphone and speech-recognition permission in your device settings, then try again. You can still listen and practise aloud without scoring.',
       );
       return;
     }
@@ -182,7 +182,7 @@ export function SpeakScreen() {
       setRecorded(true);
       Alert.alert(
         'Practice noted',
-        'No speaking score was created because this was self-reported. Use microphone practice in a development build for word-match feedback.',
+        'No speaking score was created because this was self-reported. Use microphone practice in a native development build for word-match feedback.',
       );
     } catch (err) {
       Alert.alert('Could not save', err instanceof Error ? err.message : 'Try again.');
@@ -253,11 +253,11 @@ export function SpeakScreen() {
             ? 'The app compares recognized words with the target sentence. It does not score pronunciation, accent, or fluency.'
             : Platform.OS === 'web'
               ? 'Use Chrome or Edge over HTTPS (localhost works). You can still play the sentence and practise aloud.'
-              : 'Speech recognition needs a development build or the Android APK. You can still play the sentence and practise aloud.'}
+              : 'Speech recognition needs a native development build. You can still play the sentence and practise aloud.'}
         </AppText>
         {!supported && Platform.OS !== 'web' ? (
           <Button
-            label="How to build the APK"
+            label="About speech recognition"
             variant="secondary"
             icon="construct-outline"
             onPress={() => navigation.switchTab('settings')}

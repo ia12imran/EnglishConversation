@@ -243,7 +243,7 @@ export function SettingsScreen() {
           }
         />
         <AppText variant="tiny" color={theme.colors.textMuted}>
-          Voice quality depends on the voice installed in Android settings. The app does not claim human-like
+          Voice quality depends on the voice installed on your device. The app does not claim human-like
           pronunciation coaching.
         </AppText>
       </Card>
@@ -397,7 +397,7 @@ export function SettingsScreen() {
           detail={
             Platform.OS === 'web'
               ? 'Uses the browser speech recognition (Chrome or Edge over HTTPS, or localhost). No audio is stored by the app.'
-              : 'Requires a development build or APK because it uses a native module. Expo Go shows listening-only mode.'
+              : 'Requires a native development build because it uses a native module.'
           }
           control={<Badge label={Platform.OS === 'web' ? 'Browser' : 'Native'} tone="warning" />}
         />
@@ -416,7 +416,7 @@ export function SettingsScreen() {
           <View style={styles.flex}>
             <AppText variant="subheading">Office English Builder</AppText>
             <AppText variant="tiny" color={theme.colors.textMuted}>
-              Version 1.0.0 · Local-first Android and web app
+              Version 1.0.0 · Local-first web app
             </AppText>
           </View>
         </View>

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from './src/state/AppProvider';
@@ -122,21 +122,6 @@ function AppShell() {
     setActiveTab(tab);
     setStack([]);
   }, []);
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (stack.length > 0) {
-        setStack((current) => current.slice(0, -1));
-        return true;
-      }
-      if (activeTab !== 'home') {
-        setActiveTab('home');
-        return true;
-      }
-      return false;
-    });
-    return () => subscription.remove();
-  }, [stack.length, activeTab]);
 
   const navigation = useMemo<NavigationApi>(
     () => ({

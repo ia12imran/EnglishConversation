@@ -220,13 +220,13 @@ export function PracticeScreen() {
           <AppText variant="smallStrong" style={styles.noteText}>
             {Platform.OS === 'web'
               ? 'Speaking practice uses your browser’s speech recognition.'
-              : 'Speaking practice needs a development build or the APK.'}
+              : 'Speaking practice needs a native development build.'}
           </AppText>
         </View>
         <AppText variant="small" color={theme.colors.textMuted}>
           {Platform.OS === 'web'
             ? 'Use Chrome or Edge over HTTPS (localhost works). The app compares recognised words with the target sentence; it cannot judge pronunciation or fluency.'
-            : 'Text-to-speech works in Expo Go. Speech recognition uses a native module and compares recognised words only; it cannot judge pronunciation or fluency.'}
+            : 'Speech recognition requires a native development build and compares recognised words only; it cannot judge pronunciation or fluency.'}
         </AppText>
         <Button
           label="Open speaking practice"

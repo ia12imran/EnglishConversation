@@ -15,21 +15,6 @@
         "NSMicrophoneUsageDescription": "Office English Builder uses the microphone only when you start speaking practice."
       }
     },
-    "android": {
-      "package": "com.officeenglishbuilder.app",
-      "versionCode": 1,
-      "permissions": [
-        "RECORD_AUDIO"
-      ],
-      "adaptiveIcon": {
-        "backgroundColor": "#0F766E",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "pan"
-    },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
@@ -49,16 +34,11 @@
         "expo-speech-recognition",
         {
           "microphonePermission": "Allow Office English Builder to use the microphone for speaking practice.",
-          "speechRecognitionPermission": "Allow Office English Builder to turn your speech into text for comparison.",
-          "androidSpeechServicePackages": [
-            "com.google.android.googlequicksearchbox"
-          ]
+          "speechRecognitionPermission": "Allow Office English Builder to turn your speech into text for comparison."
         }
       ],
-      "expo-font"
-    ],
-    "extra": {
-      "eas": {}
-    }
+      "expo-font",
+      "expo-sharing"
+    ]
   }
 }
