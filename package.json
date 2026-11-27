@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "predeploy": "GITHUB_PAGES=1 npm run build",
-    "deploy": "gh-pages -d dist-web -b gh-pages -r git@github.com:ia12imran/EnglishConversation.git --nojekyll -m \"Deploy web build\""
+    "deploy": "gh-pages -d dist-web -b gh-pages -r git@github.com:ia12imran/EnglishConversation.git --nojekyll -v \"**/{.,}*\" -m \"Deploy web build\""
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
