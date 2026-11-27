@@ -295,7 +295,8 @@ Cross-Origin-Embedder-Policy: require-corp
 
 - **Netlify:** connect the repository; `netlify.toml` sets the build command, publish directory, and headers.
 - **Vercel:** import the repository; `vercel.json` sets the build command, output directory, and headers.
-- **Any static host:** upload `dist-web/` and configure the two headers above. GitHub Pages cannot set custom headers, so it is not suitable for this build.
+- **GitHub Pages:** run `npm run deploy`. It builds with the `/EnglishConversation` base path and publishes `dist-web/` to the `gh-pages` branch. GitHub Pages cannot set custom headers, so `public/coi-serviceworker.js` adds COOP/COEP at runtime and reloads once to enable cross-origin isolation.
+- **Any other static host:** upload `dist-web/` and configure the two headers above.
 
 ### What works on web
 
