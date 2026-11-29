@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { initializeDatabase } from '../db/database';
+import { initializeDatabase, isUsingMemoryFallback } from '../db/database';
 import { getSettings, saveSettings } from '../db/settingsRepo';
 import type { AppSettings } from '../types';
 import { DEFAULT_SETTINGS } from '../constants';
@@ -21,6 +21,24 @@ export function useAppSettings(): AppSettingsContextValue {
   const context = useContext(AppSettingsContext);
   if (!context) throw new Error('useAppSettings must be used inside AppProvider');
   return context;
+}
+
+function MemoryFallbackNotice() {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        styles.fallback,
+        { backgroundColor: theme.colors.warningSoft, borderColor: theme.colors.warning },
+      ]}
+    >
+      <Ionicons name="warning-outline" size={15} color={theme.colors.warning} />
+      <AppText variant="tiny" color={theme.colors.warning} style={styles.fallbackText}>
+        Offline database is locked in another tab. Running in memory for this session; changes here
+        won’t be saved. Close other copies and reload to persist.
+      </AppText>
+    </View>
+  );
 }
 
 function LoadingOrError({
@@ -96,7 +114,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppSettingsContext.Provider value={{ settings, updateSettings, reloadSettings }}>
       <ThemeProvider preference={settings.theme}>
         {ready ? (
-          children
+          <View style={styles.root}>
+            {isUsingMemoryFallback() ? <MemoryFallbackNotice /> : null}
+            {children}
+          </View>
         ) : (
           <LoadingOrError error={error} onRetry={() => setAttempt((value) => value + 1)} />
         )}
@@ -106,6 +127,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  fallback: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+  },
+  fallbackText: { flex: 1 },
   loading: {
     flex: 1,
     alignItems: 'center',

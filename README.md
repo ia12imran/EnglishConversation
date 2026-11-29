@@ -34,7 +34,7 @@ The app ships with a hand-curated 145-word starter pack, 20 office scenarios, an
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Daily goal, streak, due count, weekly activity, today’s office phrase, a guided learning path, a word to explore, quick actions. |
+| **Home** | Daily goal, streak, due count, weekly activity, today’s office phrase, a guided learning path, a word to explore, quick actions, and a **Podcast** section linking every video in the English-podcast YouTube playlist. |
 | **Learn** | New-word sessions, word detail, examples, favourites, collections, import, search, editing. |
 | **Practice** | MCQ, fill-in-the-blanks, sentence writing, spaced revision, grammar, scenarios, optional AI roleplay. |
 | **Speak** | Leveled Everyday / Office / QA sentences, normal and slow playback, three-step listen-repeat-record flow, microphone word-match where supported, self-reported practice. |
@@ -175,13 +175,14 @@ EnglishOffice/
 ├── vendor/
 │   └── xlsx-0.20.3.tgz         # official SheetJS build (same API as npm xlsx)
 └── src/
-    ├── components/             # AppText, Button, Card, Chip, Screen, WordCard, …
+    ├── components/             # AppText, Button, Card, Chip, Screen, WordCard, PodcastPlaylist, …
     ├── constants.ts            # labels, daily targets, TTS rates, app constants
     ├── content/
     │   ├── starterWords.ts     # first 50 curated words with full content
     │   ├── extraWords.ts       # 50 more office words
     │   ├── conversationWords.ts # 45 everyday office-conversation phrases
     │   ├── scenarios.ts        # 20 office scenarios
+    │   ├── podcasts.ts        # 327-video English podcast playlist snapshot
     │   └── grammar.ts          # 13 grammar lessons
     ├── db/
     │   ├── schema.ts           # schema + migrations

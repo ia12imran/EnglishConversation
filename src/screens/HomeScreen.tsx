@@ -20,6 +20,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { WordCard } from '../components/WordCard';
 import { EmptyState } from '../components/EmptyState';
 import { HeroBackdrop } from '../components/HeroBackdrop';
+import { PodcastPlaylist } from '../components/PodcastPlaylist';
 import type { DashboardStats, VocabularyWord } from '../types';
 
 const QUICK_ACTIONS: Array<{
@@ -193,6 +194,8 @@ export function HomeScreen() {
           />
         </View>
       </Card>
+
+      <PodcastPlaylist />
 
       {statsState.error ? (
         <Card style={styles.errorCard}>
