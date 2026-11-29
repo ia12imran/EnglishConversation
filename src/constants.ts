@@ -25,6 +25,9 @@ export const STARTER_CATEGORIES = [
   'deadlines',
   'teamwork',
   'general',
+  'hr',
+  'finance',
+  'indian-english',
 ] as const;
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -35,6 +38,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   deadlines: 'Deadlines',
   teamwork: 'Teamwork',
   general: 'General Office',
+  hr: 'HR & Workplace',
+  finance: 'Finance & Admin',
+  'indian-english': 'Indian English Fixes',
 };
 
 export const CONTEXT_LABELS: Record<string, string> = {

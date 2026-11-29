@@ -13,6 +13,7 @@ export interface ThemeColors {
   onPrimary: string;
   accent: string;
   accentSoft: string;
+  accentText: string;
   success: string;
   successSoft: string;
   danger: string;
@@ -22,6 +23,10 @@ export interface ThemeColors {
   hindi: string;
   overlay: string;
   shadow: string;
+  hero: string;
+  heroAlt: string;
+  onHero: string;
+  heroMuted: string;
 }
 
 export interface Theme {
@@ -38,55 +43,65 @@ export interface Theme {
 }
 
 const lightColors: ThemeColors = {
-  background: '#F4F7FA',
+  background: '#F6F8FC',
   surface: '#FFFFFF',
-  surfaceAlt: '#EDF2F6',
-  surfaceStrong: '#E2EAF0',
-  text: '#0F172A',
-  textMuted: '#526174',
-  textSoft: '#788699',
-  border: '#DDE5EC',
-  primary: '#0F766E',
-  primaryPressed: '#0B5C56',
-  primarySoft: '#D9F1ED',
+  surfaceAlt: '#EEF2F9',
+  surfaceStrong: '#E1E8F3',
+  text: '#0B1220',
+  textMuted: '#4B5B73',
+  textSoft: '#64748B',
+  border: '#E1E8F2',
+  primary: '#4F46E5',
+  primaryPressed: '#4338CA',
+  primarySoft: '#EEF0FF',
   onPrimary: '#FFFFFF',
-  accent: '#C2670A',
-  accentSoft: '#FFF0D6',
-  success: '#15803D',
-  successSoft: '#DCFCE7',
-  danger: '#B42318',
-  dangerSoft: '#FEE4E2',
-  warning: '#A15C07',
-  warningSoft: '#FEF0C7',
-  hindi: '#9A3412',
-  overlay: 'rgba(15, 23, 42, 0.45)',
-  shadow: '#0F172A',
+  accent: '#F59E0B',
+  accentSoft: '#FFF3D6',
+  accentText: '#B45309',
+  success: '#047857',
+  successSoft: '#DEF7EC',
+  danger: '#B91C1C',
+  dangerSoft: '#FDE8E8',
+  warning: '#B45309',
+  warningSoft: '#FEF3C7',
+  hindi: '#B45309',
+  overlay: 'rgba(11, 18, 32, 0.5)',
+  shadow: '#1E293B',
+  hero: '#4338CA',
+  heroAlt: '#7C3AED',
+  onHero: '#FFFFFF',
+  heroMuted: 'rgba(255, 255, 255, 0.82)',
 };
 
 const darkColors: ThemeColors = {
-  background: '#080E1A',
-  surface: '#111A2B',
-  surfaceAlt: '#162235',
-  surfaceStrong: '#1E2D43',
-  text: '#F2F6FB',
-  textMuted: '#AAB7C8',
-  textSoft: '#7F8DA1',
-  border: '#26364E',
-  primary: '#2DD4BF',
-  primaryPressed: '#5EEAD4',
-  primarySoft: '#103B37',
-  onPrimary: '#042F2B',
-  accent: '#F5B94A',
-  accentSoft: '#3B2A0C',
-  success: '#4ADE80',
-  successSoft: '#12351F',
-  danger: '#F97066',
-  dangerSoft: '#3B1715',
-  warning: '#FDB022',
-  warningSoft: '#3A2808',
+  background: '#070B14',
+  surface: '#0F172A',
+  surfaceAlt: '#162033',
+  surfaceStrong: '#1F2C42',
+  text: '#F3F6FC',
+  textMuted: '#A7B5CA',
+  textSoft: '#7C8BA3',
+  border: '#22304A',
+  primary: '#818CF8',
+  primaryPressed: '#A5B4FC',
+  primarySoft: '#1B2145',
+  onPrimary: '#0B1020',
+  accent: '#FBBF24',
+  accentSoft: '#3A2A07',
+  accentText: '#FBBF24',
+  success: '#34D399',
+  successSoft: '#0E2F26',
+  danger: '#F87171',
+  dangerSoft: '#3B1618',
+  warning: '#FBBF24',
+  warningSoft: '#3A2A07',
   hindi: '#FDBA74',
-  overlay: 'rgba(0, 0, 0, 0.6)',
+  overlay: 'rgba(0, 0, 0, 0.65)',
   shadow: '#000000',
+  hero: '#3730A3',
+  heroAlt: '#6D28D9',
+  onHero: '#FFFFFF',
+  heroMuted: 'rgba(255, 255, 255, 0.8)',
 };
 
 export function createTheme(dark: boolean): Theme {

@@ -18,14 +18,13 @@ import { SectionHeader } from '../components/SectionHeader';
 import { Badge } from '../components/Badge';
 import { WordCard } from '../components/WordCard';
 import { EmptyState } from '../components/EmptyState';
+import { HeroBackdrop } from '../components/HeroBackdrop';
 
 const MODE_LABELS: Record<PracticeMode, string> = {
   learn: 'Learned a word',
   quiz: 'Multiple-choice quiz',
   fill_blank: 'Fill in the blanks',
   write_sentence: 'Wrote a sentence',
-  translate_hi_en: 'Hindi → English',
-  translate_en_hi: 'English → Hindi',
   revision: 'Spaced revision',
   speak: 'Speaking practice',
   scenario: 'Office scenario',
@@ -80,37 +79,48 @@ export function ProgressScreen() {
 
   return (
     <Screen title="Progress" subtitle="Your real activity, not a vanity streak.">
-      <Card style={[styles.hero, { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary }]}>
+      <Card
+        style={[
+          styles.hero,
+          {
+            backgroundColor: theme.colors.hero,
+            borderColor: theme.colors.hero,
+            shadowColor: theme.colors.hero,
+            shadowOpacity: theme.dark ? 0.5 : 0.24,
+          },
+        ]}
+      >
+        <HeroBackdrop />
         <View style={styles.heroRow}>
           <View
             style={[
               styles.heroIcon,
-              { backgroundColor: theme.colors.accentSoft },
+              { backgroundColor: 'rgba(255,255,255,0.16)' },
             ]}
           >
             <Ionicons name="flame" size={25} color={theme.colors.accent} />
           </View>
           <View style={styles.flex}>
-            <AppText variant="title" color={theme.colors.primary}>
+            <AppText variant="title" color={theme.colors.onHero}>
               {data.streak} day{data.streak === 1 ? '' : 's'}
             </AppText>
-            <AppText variant="small" color={theme.colors.textMuted}>
+            <AppText variant="small" color={theme.colors.heroMuted}>
               Current study streak · {data.wordsStudiedToday} word{data.wordsStudiedToday === 1 ? '' : 's'} studied today
             </AppText>
           </View>
         </View>
         <View style={styles.heroProgress}>
           <View style={styles.progressLabel}>
-            <AppText variant="tiny" color={theme.colors.textMuted}>
+            <AppText variant="tiny" color={theme.colors.heroMuted}>
               Words studied
             </AppText>
-            <AppText variant="tiny" color={theme.colors.text}>
+            <AppText variant="tiny" color={theme.colors.onHero}>
               {data.studiedWords} of {data.totalWords}
             </AppText>
           </View>
-          <ProgressBar value={studiedRatio} height={7} />
+          <ProgressBar value={studiedRatio} height={7} color={theme.colors.onHero} trackColor="rgba(255,255,255,0.22)" />
         </View>
-        <AppText variant="tiny" color={theme.colors.textSoft}>
+        <AppText variant="tiny" color={theme.colors.heroMuted}>
           A streak counts days with an assessed activity, not just opening the app.
         </AppText>
       </Card>
@@ -132,7 +142,7 @@ export function ProgressScreen() {
         <StatTile label="Sentences written" value={data.sentencesWritten} icon="create-outline" />
       </View>
 
-      <SectionHeader title="This week" subtitle="Words studied each day." />
+      <SectionHeader title="This week" subtitle="Words studied each day." icon="bar-chart-outline" />
       <Card>
         <View style={styles.chart}>
           {data.week.map((day, index) => {
@@ -168,6 +178,7 @@ export function ProgressScreen() {
 
       <SectionHeader
         title="What to work on"
+        icon="construct-outline"
         subtitle={
           data.issueCounts.length > 0
             ? 'Patterns from your saved sentence checks.'
@@ -216,6 +227,7 @@ export function ProgressScreen() {
         <>
           <SectionHeader
             title="Words that need attention"
+            icon="warning-outline"
             subtitle="Lowest estimated mastery after real practice."
           />
           {data.difficult.map((word) => (
@@ -229,7 +241,7 @@ export function ProgressScreen() {
         </>
       ) : null}
 
-      <SectionHeader title="Recent activity" subtitle="The latest assessed actions." />
+      <SectionHeader title="Recent activity" subtitle="The latest assessed actions." icon="pulse-outline" />
       <Card style={styles.activityCard}>
         {data.recentEvents.length === 0 ? (
           <EmptyState
@@ -299,7 +311,15 @@ export function ProgressScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 30 },
   flex: { flex: 1 },
-  hero: { gap: 12, padding: 16 },
+  hero: {
+    gap: 12,
+    padding: 18,
+    overflow: 'hidden',
+    borderWidth: 1,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 4,
+  },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heroIcon: { width: 50, height: 50, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   heroProgress: { gap: 5 },

@@ -421,7 +421,7 @@ export function SettingsScreen() {
           </View>
         </View>
         <AppText variant="small" color={theme.colors.textMuted}>
-          Learn, practise, and speak workplace English. The starter pack is a curated collection of 50 words;
+          Learn, practise, and speak workplace English. The starter pack is a curated collection of 100 words;
           imported words keep only the content you provide.
         </AppText>
         <View style={styles.badgeRow}>

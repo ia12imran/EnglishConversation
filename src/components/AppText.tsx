@@ -15,11 +15,14 @@ type Variant =
   | 'hindi'
   | 'quote';
 
-const sizes: Record<Variant, { fontSize: number; lineHeight: number; fontWeight: TextStyle['fontWeight'] }> = {
-  display: { fontSize: 30, lineHeight: 36, fontWeight: '800' },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
-  heading: { fontSize: 19, lineHeight: 25, fontWeight: '700' },
-  subheading: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+const sizes: Record<
+  Variant,
+  { fontSize: number; lineHeight: number; fontWeight: TextStyle['fontWeight']; letterSpacing?: number }
+> = {
+  display: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6 },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.4 },
+  heading: { fontSize: 19, lineHeight: 25, fontWeight: '700', letterSpacing: -0.2 },
+  subheading: { fontSize: 16, lineHeight: 22, fontWeight: '700', letterSpacing: -0.1 },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
   bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
   small: { fontSize: 13.5, lineHeight: 20, fontWeight: '400' },
@@ -48,6 +51,7 @@ export function AppText({ variant = 'body', color, align, style, ...props }: App
           fontSize: preset.fontSize,
           lineHeight: preset.lineHeight,
           fontWeight: preset.fontWeight,
+          letterSpacing: preset.letterSpacing,
           textAlign: align,
         },
         style,

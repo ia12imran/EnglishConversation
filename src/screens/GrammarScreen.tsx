@@ -9,6 +9,7 @@ import { GRAMMAR_LESSONS } from '../content/grammar';
 import { Screen } from '../components/Screen';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
+import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { ProgressBar } from '../components/ProgressBar';
 import { SectionHeader } from '../components/SectionHeader';
@@ -29,12 +30,32 @@ export function GrammarScreen() {
               {completedCount} of {GRAMMAR_LESSONS.length} lessons completed
             </AppText>
             <AppText variant="small" color={theme.colors.textMuted}>
-              Each lesson has rules, common mistakes, and a short quiz. Completion is based on the quiz.
+              New to grammar? Begin with the “Start here” lessons. Each one explains one pattern in simple
+              words, shows office examples, and ends with a three-question check.
             </AppText>
           </View>
           <Ionicons name="school" size={29} color={theme.colors.primary} />
         </View>
         <ProgressBar value={completedCount / GRAMMAR_LESSONS.length} height={7} />
+        <View style={styles.pathRow}>
+          {(['Start here', 'Everyday', 'Go deeper'] as const).map((level) => (
+            <Badge
+              key={level}
+              label={level}
+              tone={level === 'Start here' ? 'success' : level === 'Everyday' ? 'primary' : 'warning'}
+            />
+          ))}
+        </View>
+        <Button
+          label={completedCount > 0 ? 'Continue grammar path' : 'Start with lesson 1'}
+          icon="play"
+          onPress={() =>
+            navigation.push({
+              name: 'grammarLesson',
+              lessonId: (GRAMMAR_LESSONS.find((lesson) => !completed[lesson.id]) ?? GRAMMAR_LESSONS[0]).id,
+            })
+          }
+        />
       </Card>
 
       <SectionHeader title="Lessons" subtitle="Open any lesson. Your best quiz score is kept." />
@@ -59,12 +80,25 @@ export function GrammarScreen() {
                 <AppText variant="small" color={theme.colors.textMuted}>
                   {lesson.subtitle}
                 </AppText>
+                <AppText variant="tiny" color={theme.colors.textSoft} numberOfLines={2} style={styles.easyPreview}>
+                  {lesson.easyIntro}
+                </AppText>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.colors.textSoft} />
             </View>
             <View style={styles.metaRow}>
+              <Badge
+                label={lesson.level}
+                tone={
+                  lesson.level === 'Start here'
+                    ? 'success'
+                    : lesson.level === 'Everyday'
+                      ? 'primary'
+                      : 'warning'
+                }
+              />
               <Badge label={`${lesson.minutes} min`} tone="neutral" icon="time-outline" />
-              <Badge label={`${lesson.rules.length} rules`} tone="primary" />
+              <Badge label={`${lesson.rules.length} rules`} tone="neutral" />
               <Badge label={`${lesson.quiz.length} quiz`} tone="neutral" />
               {progress ? (
                 <Badge
@@ -88,6 +122,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { gap: 12, padding: 16 },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pathRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  easyPreview: { marginTop: 3 },
   card: { marginBottom: 10, gap: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   icon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

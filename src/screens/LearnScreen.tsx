@@ -42,6 +42,18 @@ const STATUS_OPTIONS: Array<{ key: WordStatusFilter; label: string }> = [
   { key: 'favorites', label: 'Favorites' },
 ];
 
+const QUICK_PACKS: Array<{
+  key: string;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}> = [
+  { key: 'general', label: 'Everyday', icon: 'sunny-outline' },
+  { key: 'communication', label: 'Conversation', icon: 'chatbubbles-outline' },
+  { key: 'meetings', label: 'Meetings', icon: 'people-outline' },
+  { key: 'emails', label: 'Email', icon: 'mail-outline' },
+  { key: 'qa', label: 'QA', icon: 'bug-outline' },
+];
+
 interface LearnData {
   words: WordSummary[];
   total: number;
@@ -116,13 +128,33 @@ export function LearnScreen() {
 
   const header = (
     <View>
-      <Card style={[styles.plan, { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary }]}>
+      <Card
+        style={[
+          styles.plan,
+          {
+            backgroundColor: theme.colors.primarySoft,
+            borderColor: theme.colors.primary,
+            shadowColor: theme.colors.primary,
+            shadowOpacity: theme.dark ? 0.35 : 0.14,
+          },
+        ]}
+      >
+        <View
+          pointerEvents="none"
+          style={[styles.planGlow, { backgroundColor: theme.colors.primary }]}
+        />
         <View style={styles.planText}>
+          <View style={styles.planLabelRow}>
+            <Ionicons name="sunny-outline" size={14} color={theme.colors.primary} />
+            <AppText variant="tiny" color={theme.colors.primary}>
+              TODAY’S LEARNING PLAN
+            </AppText>
+          </View>
           <AppText variant="subheading" color={theme.colors.primary}>
-            Today’s learning plan
+            {state.data?.newCount ?? 0} new words available
           </AppText>
           <AppText variant="small" color={theme.colors.textMuted}>
-            {state.data?.newCount ?? 0} new words available · {state.data?.dueCount ?? 0} due for revision
+            {state.data?.dueCount ?? 0} due for revision · a little every day works best
           </AppText>
         </View>
         <View style={styles.planActions}>
@@ -159,8 +191,10 @@ export function LearnScreen() {
             { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, opacity: pressed ? 0.75 : 1 },
           ]}
         >
-          <Ionicons name="albums-outline" size={19} color={theme.colors.primary} />
-          <AppText variant="smallStrong">Collections</AppText>
+          <View style={[styles.linkIcon, { backgroundColor: theme.colors.primarySoft }]}>
+            <Ionicons name="albums-outline" size={18} color={theme.colors.primary} />
+          </View>
+          <AppText variant="smallStrong" style={styles.linkText}>Collections</AppText>
           <Ionicons name="chevron-forward" size={16} color={theme.colors.textSoft} />
         </Pressable>
         <Pressable
@@ -170,11 +204,64 @@ export function LearnScreen() {
             { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, opacity: pressed ? 0.75 : 1 },
           ]}
         >
-          <Ionicons name="school-outline" size={19} color={theme.colors.primary} />
-          <AppText variant="smallStrong">Grammar</AppText>
+          <View style={[styles.linkIcon, { backgroundColor: theme.colors.successSoft }]}>
+            <Ionicons name="school-outline" size={18} color={theme.colors.success} />
+          </View>
+          <AppText variant="smallStrong" style={styles.linkText}>Grammar</AppText>
           <Ionicons name="chevron-forward" size={16} color={theme.colors.textSoft} />
         </Pressable>
       </View>
+
+      <View style={styles.packHeader}>
+        <AppText variant="tiny" color={theme.colors.textSoft}>
+          QUICK WORD PACKS
+        </AppText>
+        <AppText variant="tiny" color={theme.colors.textSoft}>
+          Tap to filter
+        </AppText>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.packs}>
+        {QUICK_PACKS.map((pack) => {
+          const count =
+            state.data?.categories.find((entry) => entry.category === pack.key)?.count ?? 0;
+          const selected = category === pack.key;
+          return (
+            <Pressable
+              key={pack.key}
+              onPress={() => setCategory(selected ? 'all' : pack.key)}
+              accessibilityRole="button"
+              accessibilityLabel={`${pack.label} pack, ${count} words`}
+              accessibilityState={{ selected }}
+              style={({ pressed }) => [
+                styles.pack,
+                {
+                  backgroundColor: selected ? theme.colors.primary : theme.colors.surface,
+                  borderColor: selected ? theme.colors.primary : theme.colors.border,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <Ionicons
+                name={pack.icon}
+                size={17}
+                color={selected ? theme.colors.onPrimary : theme.colors.primary}
+              />
+              <AppText
+                variant="smallStrong"
+                color={selected ? theme.colors.onPrimary : theme.colors.text}
+              >
+                {pack.label}
+              </AppText>
+              <AppText
+                variant="tiny"
+                color={selected ? theme.colors.onPrimary : theme.colors.textSoft}
+              >
+                {count}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {STATUS_OPTIONS.map((option) => (
@@ -199,6 +286,7 @@ export function LearnScreen() {
 
       <SectionHeader
         title="Vocabulary"
+        icon="library-outline"
         subtitle={
           state.data
             ? `${state.data.words.length} shown of ${state.data.total} matching word${state.data.total === 1 ? '' : 's'}`
@@ -270,19 +358,42 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 30,
   },
-  plan: { gap: 12, padding: 16 },
-  planText: { gap: 3 },
+  plan: {
+    gap: 12,
+    padding: 18,
+    overflow: 'hidden',
+    borderWidth: 1,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  planGlow: {
+    position: 'absolute',
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    right: -55,
+    top: -85,
+    opacity: 0.1,
+  },
+  planText: { gap: 4 },
+  planLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 1 },
   planActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   planButton: { flexGrow: 1 },
   search: {
     marginTop: 14,
-    minHeight: 48,
-    borderRadius: 14,
+    minHeight: 50,
+    borderRadius: 16,
     borderWidth: 1,
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    shadowColor: '#1E293B',
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
   },
   searchText: { flex: 1 },
   linkRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
@@ -291,10 +402,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 48,
-    borderRadius: 14,
+    minHeight: 52,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
+  },
+  linkIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  linkText: { flex: 1 },
+  packHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    paddingHorizontal: 2,
+  },
+  packs: { gap: 8, paddingVertical: 8, paddingRight: 4 },
+  pack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    borderRadius: 13,
+    borderWidth: 1,
+    paddingHorizontal: 11,
   },
   chips: { gap: 8, paddingVertical: 10, paddingRight: 4 },
   loader: { marginTop: 30 },

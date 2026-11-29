@@ -18,6 +18,7 @@ export function Card({ children, onPress, style, padded = true, accessibilityLab
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border,
       shadowColor: theme.colors.shadow,
+      shadowOpacity: theme.dark ? 0.35 : 0.07,
       padding: padded ? 16 : 0,
     },
     style,
@@ -43,11 +44,10 @@ export function Card({ children, onPress, style, padded = true, accessibilityLab
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
   },
 });

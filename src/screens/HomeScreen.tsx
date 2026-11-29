@@ -7,6 +7,8 @@ import { useNavigation } from '../navigation/NavigationContext';
 import { useAsync } from '../hooks/useAsync';
 import { getDashboardStats } from '../db/progressRepo';
 import { getPlanWordIds, getRandomWordsWithExamples } from '../db/vocabularyRepo';
+import { SCENARIOS } from '../content/scenarios';
+import { speakEnglish } from '../services/tts';
 import { Screen } from '../components/Screen';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
@@ -17,17 +19,33 @@ import { Badge } from '../components/Badge';
 import { SectionHeader } from '../components/SectionHeader';
 import { WordCard } from '../components/WordCard';
 import { EmptyState } from '../components/EmptyState';
+import { HeroBackdrop } from '../components/HeroBackdrop';
 import type { DashboardStats, VocabularyWord } from '../types';
 
 const QUICK_ACTIONS: Array<{
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
-  tab: 'search' | 'grammar' | 'scenarios' | 'settings';
+  tab: 'search' | 'grammar' | 'scenarios' | 'import' | 'speak' | 'practice';
+  tone: 'primary' | 'accent' | 'success' | 'warning';
 }> = [
-  { label: 'Search words', icon: 'search', tab: 'search' },
-  { label: 'Grammar', icon: 'school-outline', tab: 'grammar' },
-  { label: 'Scenarios', icon: 'briefcase-outline', tab: 'scenarios' },
-  { label: 'Import list', icon: 'cloud-upload-outline', tab: 'settings' },
+  { label: 'Search words', icon: 'search', tab: 'search', tone: 'primary' },
+  { label: 'Speak now', icon: 'mic-outline', tab: 'speak', tone: 'accent' },
+  { label: 'Grammar', icon: 'school-outline', tab: 'grammar', tone: 'success' },
+  { label: 'Scenarios', icon: 'briefcase-outline', tab: 'scenarios', tone: 'warning' },
+  { label: 'Practise', icon: 'create-outline', tab: 'practice', tone: 'primary' },
+  { label: 'Import list', icon: 'cloud-upload-outline', tab: 'import', tone: 'success' },
+];
+
+const LEARNING_PATH: Array<{
+  label: string;
+  detail: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  target: 'learn' | 'practice' | 'speak' | 'scenarios';
+}> = [
+  { label: 'Learn', detail: 'Meet the words', icon: 'book-outline', target: 'learn' },
+  { label: 'Practise', detail: 'Use them', icon: 'create-outline', target: 'practice' },
+  { label: 'Speak', detail: 'Say them', icon: 'mic-outline', target: 'speak' },
+  { label: 'Scenarios', detail: 'Real office talk', icon: 'briefcase-outline', target: 'scenarios' },
 ];
 
 function greeting(): string {
@@ -48,6 +66,15 @@ export function HomeScreen() {
   const stats = statsState.data;
   const word = wordState.data?.[0] ?? null;
   const [planBusy, setPlanBusy] = React.useState(false);
+
+  const phraseOfDay = React.useMemo(() => {
+    const all = SCENARIOS.flatMap((scenario) =>
+      scenario.phrases.map((phrase) => ({ ...phrase, scenario })),
+    );
+    if (all.length === 0) return null;
+    const day = Math.floor(Date.now() / 86_400_000);
+    return all[day % all.length];
+  }, []);
 
   const startLearning = async () => {
     setPlanBusy(true);
@@ -88,7 +115,13 @@ export function HomeScreen() {
     if (target === 'search') navigation.push({ name: 'search' });
     else if (target === 'grammar') navigation.push({ name: 'grammar' });
     else if (target === 'scenarios') navigation.push({ name: 'scenarios' });
-    else navigation.push({ name: 'import' });
+    else if (target === 'import') navigation.push({ name: 'import' });
+    else navigation.switchTab(target);
+  };
+
+  const goPath = (target: (typeof LEARNING_PATH)[number]['target']) => {
+    if (target === 'scenarios') navigation.push({ name: 'scenarios' });
+    else navigation.switchTab(target);
   };
 
   const dailyGoal = stats ? Math.min(stats.studiedToday / Math.max(stats.dailyTarget, 1), 1) : 0;
@@ -101,25 +134,46 @@ export function HomeScreen() {
       right={
         <View style={[styles.streakPill, { backgroundColor: theme.colors.accentSoft }]}>
           <Ionicons name="flame" size={16} color={theme.colors.accent} />
-          <AppText variant="smallStrong" color={theme.colors.accent}>
+          <AppText variant="smallStrong" color={theme.colors.accentText}>
             {stats?.streak ?? 0}
           </AppText>
         </View>
       }
     >
-      <Card style={[styles.hero, { backgroundColor: theme.colors.primary }]}>
-        <View style={styles.heroGlow} />
-        <AppText variant="tiny" color="rgba(255,255,255,0.78)">
-          TODAY’S GOAL
-        </AppText>
-        <AppText variant="title" color={theme.colors.onPrimary} style={styles.heroTitle}>
+      <Card
+        style={[
+          styles.hero,
+          {
+            backgroundColor: theme.colors.hero,
+            borderColor: theme.colors.hero,
+            shadowColor: theme.colors.hero,
+            shadowOpacity: theme.dark ? 0.5 : 0.28,
+          },
+        ]}
+      >
+        <HeroBackdrop />
+        <View style={styles.heroTop}>
+          <View style={styles.heroLabelRow}>
+            <Ionicons name="sparkles" size={13} color={theme.colors.accent} />
+            <AppText variant="tiny" color={theme.colors.heroMuted}>
+              TODAY’S GOAL
+            </AppText>
+          </View>
+          <View style={[styles.heroPill, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
+            <Ionicons name="flame" size={13} color={theme.colors.accent} />
+            <AppText variant="tiny" color={theme.colors.onHero}>
+              {stats?.streak ?? 0} day streak
+            </AppText>
+          </View>
+        </View>
+        <AppText variant="title" color={theme.colors.onHero} style={styles.heroTitle}>
           {stats ? `${stats.studiedToday} of ${stats.dailyTarget} words` : 'Loading your plan…'}
         </AppText>
-        <AppText variant="small" color="rgba(255,255,255,0.82)" style={styles.heroSub}>
+        <AppText variant="small" color={theme.colors.heroMuted} style={styles.heroSub}>
           Small daily practice beats one long study session. Quiz results decide what returns for revision.
         </AppText>
         <View style={styles.heroProgress}>
-          <ProgressBar value={dailyGoal} height={7} color="rgba(255,255,255,0.92)" />
+          <ProgressBar value={dailyGoal} height={7} color={theme.colors.onHero} trackColor="rgba(255,255,255,0.22)" />
         </View>
         <View style={styles.heroActions}>
           <Button
@@ -174,9 +228,114 @@ export function HomeScreen() {
         />
       </View>
 
+      {phraseOfDay ? (
+        <>
+          <SectionHeader
+            title="Today’s office phrase"
+            subtitle="One natural sentence you can use at work today."
+            icon="chatbubble-ellipses-outline"
+          />
+          <Card style={styles.phraseCard}>
+            <View style={styles.phraseTop}>
+              <Badge label={phraseOfDay.scenario.category} tone="primary" />
+              <Pressable
+                onPress={() => speakEnglish(phraseOfDay.english, settings.ttsRate)}
+                accessibilityRole="button"
+                accessibilityLabel="Listen to today's office phrase"
+                style={({ pressed }) => [
+                  styles.phrasePlay,
+                  { backgroundColor: theme.colors.primarySoft, opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <Ionicons name="volume-high" size={19} color={theme.colors.primary} />
+              </Pressable>
+            </View>
+            <AppText variant="heading" style={styles.phraseText}>
+              “{phraseOfDay.english}”
+            </AppText>
+            {settings.showHindi ? (
+              <AppText variant="small" color={theme.colors.hindi}>
+                {phraseOfDay.hindi}
+              </AppText>
+            ) : null}
+            <AppText variant="small" color={theme.colors.textMuted}>
+              {phraseOfDay.note}
+            </AppText>
+            <View style={styles.phraseActions}>
+              <Button
+                label="Open scenario"
+                variant="secondary"
+                icon="briefcase-outline"
+                onPress={() =>
+                  navigation.push({ name: 'scenario', scenarioId: phraseOfDay.scenario.id })
+                }
+                style={styles.flex}
+              />
+              <Button
+                label="Speak today"
+                icon="mic-outline"
+                onPress={() => navigation.switchTab('speak')}
+                style={styles.flex}
+              />
+            </View>
+          </Card>
+        </>
+      ) : null}
+
+      <SectionHeader
+        title="Your learning path"
+        subtitle="A simple loop: learn, practise, speak, then use it in a real office situation."
+        icon="map-outline"
+      />
+      <View style={styles.pathGrid}>
+        {LEARNING_PATH.map((step, stepIndex) => (
+          <Pressable
+            key={step.label}
+            onPress={() => goPath(step.target)}
+            accessibilityRole="button"
+            accessibilityLabel={`${step.label}: ${step.detail}`}
+            style={({ pressed }) => [
+              styles.pathStep,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.985 : 1 }],
+              },
+            ]}
+          >
+            <View style={styles.pathTop}>
+              <View
+                style={[
+                  styles.pathIcon,
+                  {
+                    backgroundColor:
+                      stepIndex === 0 ? theme.colors.primarySoft : theme.colors.surfaceAlt,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={step.icon}
+                  size={18}
+                  color={stepIndex === 0 ? theme.colors.primary : theme.colors.textMuted}
+                />
+              </View>
+              <AppText variant="tiny" color={theme.colors.textSoft}>
+                {stepIndex + 1}
+              </AppText>
+            </View>
+            <AppText variant="smallStrong">{step.label}</AppText>
+            <AppText variant="tiny" color={theme.colors.textSoft}>
+              {step.detail}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+
       <SectionHeader
         title="This week"
         subtitle="Words studied each day (not just opened)."
+        icon="bar-chart-outline"
         actionLabel="Progress"
         onAction={() => navigation.switchTab('progress')}
       />
@@ -218,6 +377,7 @@ export function HomeScreen() {
 
       <SectionHeader
         title="Word to explore"
+        icon="sparkles-outline"
         actionLabel="All words"
         onAction={() => navigation.switchTab('learn')}
       />
@@ -235,29 +395,53 @@ export function HomeScreen() {
         </Card>
       )}
 
-      <SectionHeader title="Quick actions" />
+      <SectionHeader title="Quick actions" icon="grid-outline" />
       <View style={styles.quickGrid}>
-        {QUICK_ACTIONS.map((action) => (
-          <Pressable
-            key={action.label}
-            onPress={() => goQuick(action.tab)}
-            accessibilityRole="button"
-            accessibilityLabel={action.label}
-            style={({ pressed }) => [
-              styles.quick,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                opacity: pressed ? 0.75 : 1,
-              },
-            ]}
-          >
-            <View style={[styles.quickIcon, { backgroundColor: theme.colors.surfaceAlt }]}>
-              <Ionicons name={action.icon} size={20} color={theme.colors.primary} />
-            </View>
-            <AppText variant="smallStrong">{action.label}</AppText>
-          </Pressable>
-        ))}
+        {QUICK_ACTIONS.map((action) => {
+          const color =
+            action.tone === 'accent'
+              ? theme.colors.accent
+              : action.tone === 'success'
+                ? theme.colors.success
+                : action.tone === 'warning'
+                  ? theme.colors.warning
+                  : theme.colors.primary;
+          const soft =
+            action.tone === 'accent'
+              ? theme.colors.accentSoft
+              : action.tone === 'success'
+                ? theme.colors.successSoft
+                : action.tone === 'warning'
+                  ? theme.colors.warningSoft
+                  : theme.colors.primarySoft;
+          return (
+            <Pressable
+              key={action.label}
+              onPress={() => goQuick(action.tab)}
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+              style={({ pressed }) => [
+                styles.quick,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                  shadowColor: theme.colors.shadow,
+                  shadowOpacity: theme.dark ? 0.3 : 0.06,
+                  opacity: pressed ? 0.75 : 1,
+                  transform: [{ scale: pressed ? 0.985 : 1 }],
+                },
+              ]}
+            >
+              <View style={[styles.quickIcon, { backgroundColor: soft }]}>
+                <Ionicons name={action.icon} size={20} color={color} />
+              </View>
+              <View style={styles.quickText}>
+                <AppText variant="smallStrong">{action.label}</AppText>
+                <Ionicons name="arrow-forward" size={14} color={theme.colors.textSoft} />
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
 
       <View style={styles.notice}>
@@ -272,6 +456,7 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -281,19 +466,30 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   hero: {
-    backgroundColor: '#0F766E',
+    backgroundColor: '#4338CA',
     overflow: 'hidden',
     padding: 20,
     gap: 7,
+    borderWidth: 1,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 5,
   },
-  heroGlow: {
-    position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    right: -40,
-    top: -60,
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 4,
+  },
+  heroLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  heroPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
   },
   heroTitle: { fontSize: 26, lineHeight: 32 },
   heroSub: { maxWidth: 330 },
@@ -307,6 +503,22 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 14,
   },
+  phraseCard: { gap: 9, borderWidth: 1 },
+  phraseTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  phrasePlay: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  phraseText: { fontSize: 20, lineHeight: 27 },
+  phraseActions: { flexDirection: 'row', gap: 9, marginTop: 4 },
+  pathGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  pathStep: {
+    width: '48%',
+    flexGrow: 1,
+    borderRadius: 17,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 12,
+    gap: 5,
+  },
+  pathTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pathIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   chart: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -326,17 +538,26 @@ const styles = StyleSheet.create({
   quick: {
     width: '48%',
     flexGrow: 1,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 13,
-    gap: 9,
+    gap: 10,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
   },
   quickIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  quickText: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
   },
   notice: {
     flexDirection: 'row',

@@ -29,17 +29,31 @@ export function Chip({ label, selected = false, onPress, icon, tone = 'default',
       style={[
         styles.chip,
         {
-          backgroundColor: selected ? theme.colors.primarySoft : theme.colors.surface,
+          backgroundColor: selected ? theme.colors.primary : theme.colors.surface,
           borderColor: selected ? theme.colors.primary : theme.colors.border,
+          shadowColor: theme.colors.shadow,
+          shadowOpacity: selected && !theme.dark ? 0.14 : 0,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
         },
       ]}
     >
       {icon ? (
-        <Ionicons name={icon} size={14} color={selected ? theme.colors.primary : theme.colors.textMuted} />
+        <Ionicons
+          name={icon}
+          size={14}
+          color={selected ? theme.colors.onPrimary : theme.colors.textMuted}
+        />
       ) : null}
       <AppText
         variant="smallStrong"
-        color={selected ? theme.colors.primary : tone === 'default' ? theme.colors.textMuted : toneColor}
+        color={
+          selected
+            ? theme.colors.onPrimary
+            : tone === 'default'
+              ? theme.colors.textMuted
+              : toneColor
+        }
       >
         {label}
       </AppText>

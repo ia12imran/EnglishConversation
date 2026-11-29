@@ -2,7 +2,7 @@
 
 **Learn, Practice & Speak** — a local-first web app for Indian QA engineers and office professionals who want practical workplace English.
 
-The app ships with a hand-curated 50-word starter pack, 20 office scenarios, and 13 grammar lessons. You can import your own vocabulary from Excel, CSV, TSV, or TXT while keeping Hindi meanings exactly as supplied. All learning works offline in a local SQLite database (on web, SQLite runs in the browser via WebAssembly). AI is optional and only works through a backend you control.
+The app ships with a hand-curated 145-word starter pack, 20 office scenarios, and 13 grammar lessons. You can import your own vocabulary from Excel, CSV, TSV, or TXT while keeping Hindi meanings exactly as supplied. All learning works offline in a local SQLite database (on web, SQLite runs in the browser via WebAssembly). AI is optional and only works through a backend you control.
 
 > **Honest scope:** progress is an estimate from your real answers, not a certified language level. Speech recognition compares recognised words only — it cannot judge pronunciation, accent, or fluency. Offline sentence feedback is rule-based and limited. AI content can be wrong and is always previewed before use.
 
@@ -34,10 +34,10 @@ The app ships with a hand-curated 50-word starter pack, 20 office scenarios, and
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Daily goal, streak, due count, weekly activity, a word to explore, quick actions. |
+| **Home** | Daily goal, streak, due count, weekly activity, today’s office phrase, a guided learning path, a word to explore, quick actions. |
 | **Learn** | New-word sessions, word detail, examples, favourites, collections, import, search, editing. |
-| **Practice** | MCQ, fill-in-the-blanks, sentence writing, Hindi → English, English → Hindi, spaced revision, grammar, scenarios, optional AI roleplay. |
-| **Speak** | Browser text-to-speech, microphone practice where supported, word-match comparison, self-reported practice. |
+| **Practice** | MCQ, fill-in-the-blanks, sentence writing, spaced revision, grammar, scenarios, optional AI roleplay. |
+| **Speak** | Leveled Everyday / Office / QA sentences, normal and slow playback, three-step listen-repeat-record flow, microphone word-match where supported, self-reported practice. |
 | **Progress** | Word states, mastery estimates, weekly accuracy, streaks, recent sentences, content completion. |
 | **Settings** | Light/dark/system theme, Hindi visibility, daily target, TTS speed, import/export, AI configuration, progress reset. |
 
@@ -45,18 +45,16 @@ The app ships with a hand-curated 50-word starter pack, 20 office scenarios, and
 
 1. **Learn new words** — one word at a time with all examples, collocations, common mistakes, and TTS.
 2. **Write a sentence** — use the target word; get limited offline corrections or optional AI review.
-3. **Hindi → English** — recall the English word or phrase from the Hindi meaning.
-4. **English → Hindi** — check comprehension, not just spelling.
-5. **Fill in the blanks** — choose the missing word in a real office sentence.
-6. **Multiple-choice quiz** — meanings, reverse meanings, collocations, and sentence gaps.
-7. **Spaced revision** — SM-2-style scheduling with a recall rating; due dates change only after assessed practice.
-8. **Speak** — listen to a model sentence, record, and compare the recognised transcript with the target words.
+3. **Fill in the blanks** — choose the missing word in a real office sentence.
+4. **Multiple-choice quiz** — meanings, reverse meanings, collocations, and sentence gaps.
+5. **Spaced revision** — SM-2-style scheduling with a recall rating; due dates change only after assessed practice.
+6. **Speak** — listen to a model sentence, record, and compare the recognised transcript with the target words.
 
 ### Content
 
-- **50 curated starter words** with Hindi meanings, definitions, part of speech, collocations, common mistakes, and three office/QA/email-meeting examples.
+- **145 curated starter words and phrases** (three authored packs) with Hindi meanings, definitions, part of speech, collocations, common mistakes, and three office/QA/email-meeting examples. The third pack focuses on everyday office conversation such as “catch up”, “get back to”, “on track”, and “would you mind”.
 - **20 office scenarios** covering stand-ups, defect reports, test failures, meetings, blockers, email replies, interviews, and more.
-- **13 grammar lessons** focused on patterns that commonly trouble Hindi-speaking professionals.
+- **13 beginner-friendly grammar lessons** with an “In simple words” summary, a one-line memory rule, office examples with audio, and a three-question check.
 - **Import** from `.xlsx`, `.xls`, `.csv`, `.tsv`, `.txt`, or `.text`, plus manual entry.
 - **Duplicate protection** using a normalized word key: `follow up`, `Follow-Up`, and `  follow   up  ` are the same word.
 - **Hindi preservation** — imported meanings are stored exactly; the app never invents a missing meaning.
@@ -104,7 +102,7 @@ Web UI (Expo / React Native Web)
 │      └── expo-sqlite ───── local database (offline source of truth)
 │
 ├── Domain logic ─────────── SRS, quiz builder/scoring, import parser,
-│      │                    sentence feedback, translation/speech comparison
+│      │                    sentence feedback, scenario-answer/speech comparison
 │      │
 │      └── Vitest tests
 │
@@ -122,7 +120,7 @@ Web UI (Expo / React Native Web)
 **Key principles**
 
 - **Offline first.** No account, no cloud dependency, no login. Every core action reads and writes local SQLite.
-- **Assessed progress only.** Opening a word does not make it “mastered”. Mastery changes through quiz answers, revision ratings, translation checks, sentence practice, and speech word-match results.
+- **Assessed progress only.** Opening a word does not make it “mastered”. Mastery changes through quiz answers, revision ratings, sentence practice, and speech word-match results.
 - **Truthful content.** Missing imported fields stay empty. AI output is marked as AI and must be reviewed before saving.
 - **No provider secrets on device.** The app stores only your backend URL and an optional access token in SecureStore.
 - **Graceful degradation.** If AI is off or unreachable, every AI screen shows an offline alternative or a clear error. If browser speech recognition is unavailable, listening and self-reported practice still work.
@@ -180,13 +178,15 @@ EnglishOffice/
     ├── components/             # AppText, Button, Card, Chip, Screen, WordCard, …
     ├── constants.ts            # labels, daily targets, TTS rates, app constants
     ├── content/
-    │   ├── starterWords.ts     # 50 curated words with full content
+    │   ├── starterWords.ts     # first 50 curated words with full content
+    │   ├── extraWords.ts       # 50 more office words
+    │   ├── conversationWords.ts # 45 everyday office-conversation phrases
     │   ├── scenarios.ts        # 20 office scenarios
     │   └── grammar.ts          # 13 grammar lessons
     ├── db/
     │   ├── schema.ts           # schema + migrations
     │   ├── database.ts         # open/init SQLite
-    │   ├── seed.ts             # one-time starter pack seed
+    │   ├── seed.ts             # versioned starter-pack seed
     │   ├── mappers.ts          # row → domain objects
     │   ├── vocabularyRepo.ts   # CRUD, search, plans, quiz pools
     │   ├── progressRepo.ts     # events, SRS, mastery, dashboard, reset
@@ -206,7 +206,7 @@ EnglishOffice/
     │   ├── dates.ts            # local day keys and formatting
     │   ├── webSetup.ts         # browser Alert dialogs for react-native-web
     │   ├── utils.ts
-    │   └── *.test.ts           # 42 unit tests
+    │   └── *.test.ts           # 44 unit tests
     ├── navigation/             # route types and navigation context
     ├── screens/                # all tab and stack screens
     ├── services/
@@ -243,7 +243,7 @@ This starts the web app in your browser. The core learning features, imports, ex
 
 ### First run
 
-1. The database is created and the 50-word curated starter pack is seeded once.
+1. The database is created and the 145-word curated starter pack is seeded. The seed is versioned, so existing installs receive newly added words on the next launch.
 2. Choose a daily target in **Settings** (5, 10, 15, or 20 words).
 3. Tap **Learn new words** on Home.
 4. Complete a quiz or revision to start scheduling and mastery.
@@ -439,8 +439,10 @@ Any OpenAI-compatible `/chat/completions` endpoint should work. Set `AI_BASE_URL
 npm test
 ```
 
-Current suite: **42 tests in 5 files**, covering:
+Current suite: **44 tests in 7 files**, covering:
 
+- Curated starter content: 145 unique words and phrases with complete fields and three examples each
+- Grammar lessons: unique ids, easy summaries, complete rules, and valid quiz answers
 - CSV quoting, headers, headerless files, Hindi preservation, invalid rows
 - Plain-text separators, comments, numbered lists, missing meanings
 - Duplicate detection in-file and against existing words
@@ -474,7 +476,7 @@ Be aware of what the app intentionally does **not** claim:
 - **Web microphone practice needs Chrome or Edge.** The Web Speech API is not available in every browser, and it requires HTTPS or `localhost`. Firefox may fall back to listening-only mode.
 - **Web data is tied to one browser and origin.** There is no cross-device sync and no server-side database.
 - **Offline sentence feedback is limited.** It catches a curated set of common patterns and tone issues; it is not a full grammar engine. AI feedback is optional and can also be wrong.
-- **Translation scoring is word overlap, not meaning.** A valid paraphrase can score low. The model answer is shown so you can judge meaning yourself.
+- **Scenario answer scoring is word overlap, not meaning.** A valid paraphrase can score low. The model answer is shown so you can judge meaning yourself.
 - **Mastery is an estimate**, not a CEFR level or certificate. It is based on assessed activity in this app.
 - **The starter pack is curated, not a dictionary.** It focuses on office and QA usage. Imported words only contain what you provide.
 - **TTS quality depends on the English voice installed on the device or in the browser.** The app does not provide its own voice model.
@@ -544,7 +546,7 @@ Browsers enforce CORS. Set `ALLOWED_ORIGIN` on the AI proxy to your web origin (
 
 ### Nothing is due for revision
 
-Due words appear after assessed practice (quizzes, revision ratings, translation checks, sentence/speech results). Simply opening a word does not schedule it. Use **Practice → Multiple-choice quiz** to create real review data.
+Due words appear after assessed practice (quizzes, revision ratings, and sentence/speech results). Simply opening a word does not schedule it. Use **Practice → Multiple-choice quiz** to create real review data.
 
 ### Progress looks wrong after testing
 
@@ -558,10 +560,10 @@ Use **Settings → Reset learning progress**. Vocabulary and examples remain.
 
 - [x] Expo + TypeScript web app scaffold and custom navigation
 - [x] SQLite schema, migrations, seed, repositories
-- [x] 50 curated words, 20 scenarios, 13 grammar lessons
+- [x] 145 curated words and phrases, 20 scenarios, 13 easy grammar lessons
 - [x] Import from Excel/CSV/TSV/TXT with duplicate protection and Hindi preservation
 - [x] Manual word/example editing, search, favourites, collections
-- [x] All eight learning modes plus grammar/scenarios
+- [x] All core learning modes plus grammar/scenarios
 - [x] SM-2-style revision scheduling and assessed mastery
 - [x] Dashboard, weekly stats, streak, progress screens
 - [x] TTS, browser speech recognition, self-reported speaking practice
@@ -569,7 +571,7 @@ Use **Settings → Reset learning progress**. Vocabulary and examples remain.
 - [x] CSV/JSON export and progress reset
 - [x] Optional secure AI proxy, editable AI previews, local cache
 - [x] Light/dark/system theme
-- [x] 42 unit tests and strict type-check
+- [x] 44 unit tests and strict type-check
 - [x] Sample data and this documentation
 
 ### Before publishing

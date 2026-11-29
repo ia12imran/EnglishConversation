@@ -32,6 +32,11 @@ export function BottomNav({ active, onChange }: { active: TabKey; onChange: (tab
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
           paddingBottom: Math.max(insets.bottom, 8),
+          shadowColor: theme.colors.shadow,
+          shadowOpacity: theme.dark ? 0.45 : 0.1,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: -4 },
+          elevation: 12,
         },
       ]}
       accessibilityRole="tablist"
@@ -50,13 +55,20 @@ export function BottomNav({ active, onChange }: { active: TabKey; onChange: (tab
             <View
               style={[
                 styles.iconWrap,
-                selected && { backgroundColor: theme.colors.primarySoft },
+                selected && {
+                  backgroundColor: theme.colors.primary,
+                  shadowColor: theme.colors.primary,
+                  shadowOpacity: theme.dark ? 0 : 0.28,
+                  shadowRadius: 10,
+                  shadowOffset: { width: 0, height: 4 },
+                  elevation: 3,
+                },
               ]}
             >
               <Ionicons
                 name={selected ? tab.activeIcon : tab.icon}
                 size={20}
-                color={selected ? theme.colors.primary : theme.colors.textSoft}
+                color={selected ? theme.colors.onPrimary : theme.colors.textSoft}
               />
             </View>
             <AppText
@@ -79,19 +91,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 7,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 8,
     paddingHorizontal: 4,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
-    minHeight: 50,
+    gap: 3,
+    minHeight: 52,
   },
   iconWrap: {
-    width: 42,
-    height: 28,
-    borderRadius: 10,
+    width: 46,
+    height: 30,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

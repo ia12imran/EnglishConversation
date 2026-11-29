@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from './src/state/AppProvider';
@@ -7,6 +7,7 @@ import { useTheme } from './src/theme/ThemeProvider';
 import { NavigationProvider } from './src/navigation/NavigationContext';
 import type { NavigationApi, Route, TabKey } from './src/navigation/routes';
 import { BottomNav } from './src/components/BottomNav';
+import { FadeIn } from './src/components/FadeIn';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { LearnScreen } from './src/screens/LearnScreen';
 import { PracticeScreen } from './src/screens/PracticeScreen';
@@ -18,7 +19,6 @@ import { LearnSessionScreen } from './src/screens/LearnSessionScreen';
 import { QuizScreen } from './src/screens/QuizScreen';
 import { RevisionScreen } from './src/screens/RevisionScreen';
 import { WriteSentenceScreen } from './src/screens/WriteSentenceScreen';
-import { TranslateScreen } from './src/screens/TranslateScreen';
 import { ImportScreen } from './src/screens/ImportScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
 import { EditWordScreen } from './src/screens/EditWordScreen';
@@ -62,8 +62,6 @@ function RouteScreen({ route }: { route: Route }) {
       return <RevisionScreen />;
     case 'writeSentence':
       return <WriteSentenceScreen wordId={route.wordId} />;
-    case 'translate':
-      return <TranslateScreen direction={route.direction} wordId={route.wordId} />;
     case 'import':
       return <ImportScreen />;
     case 'search':
@@ -102,6 +100,70 @@ function RouteScreen({ route }: { route: Route }) {
     default:
       return <HomeScreen />;
   }
+}
+
+function BackgroundDecor() {
+  const theme = useTheme();
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View
+        style={[
+          styles.blob,
+          {
+            width: 360,
+            height: 360,
+            borderRadius: 180,
+            top: -150,
+            right: -120,
+            backgroundColor: theme.colors.primarySoft,
+            opacity: theme.dark ? 0.7 : 0.9,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.blob,
+          {
+            width: 300,
+            height: 300,
+            borderRadius: 150,
+            top: 320,
+            left: -170,
+            backgroundColor: theme.colors.accentSoft,
+            opacity: theme.dark ? 0.5 : 0.8,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.blob,
+          {
+            width: 220,
+            height: 220,
+            borderRadius: 110,
+            bottom: -110,
+            right: -80,
+            backgroundColor: theme.colors.primarySoft,
+            opacity: theme.dark ? 0.5 : 0.75,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.blob,
+          {
+            width: 180,
+            height: 180,
+            borderRadius: 90,
+            bottom: 120,
+            left: -110,
+            backgroundColor: theme.colors.accentSoft,
+            opacity: theme.dark ? 0.35 : 0.6,
+          },
+        ]}
+      />
+    </View>
+  );
 }
 
 function AppShell() {
@@ -145,21 +207,27 @@ function AppShell() {
           flex: 1,
           backgroundColor: theme.colors.background,
           alignItems: 'center',
+          overflow: 'hidden',
         }}
       >
+        <BackgroundDecor />
         <View style={{ flex: 1, width: '100%', maxWidth: 760 }}>
           <StatusBar style={theme.dark ? 'light' : 'dark'} />
-          {current ? (
-            <RouteScreen key={`${current.name}-${JSON.stringify(current)}`} route={current} />
-          ) : (
-            <TabScreen tab={activeTab} />
-          )}
+          <FadeIn key={current ? `route-${current.name}-${JSON.stringify(current)}` : `tab-${activeTab}`}>
+            {current ? <RouteScreen route={current} /> : <TabScreen tab={activeTab} />}
+          </FadeIn>
           {stack.length === 0 ? <BottomNav active={activeTab} onChange={switchTab} /> : null}
         </View>
       </View>
     </NavigationProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  blob: {
+    position: 'absolute',
+  },
+});
 
 export default function App() {
   return (

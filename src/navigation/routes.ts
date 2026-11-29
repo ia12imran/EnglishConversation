@@ -12,7 +12,6 @@ export type Route =
   | { name: 'quiz'; kind: 'mcq' | 'fill' }
   | { name: 'revision' }
   | { name: 'writeSentence'; wordId?: number }
-  | { name: 'translate'; direction: 'hi-en' | 'en-hi'; wordId?: number }
   | { name: 'grammar' }
   | { name: 'grammarLesson'; lessonId: string }
   | { name: 'scenarios' }

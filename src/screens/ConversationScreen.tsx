@@ -140,8 +140,8 @@ export function ConversationScreen({ scenarioId, title }: { scenarioId?: string;
               </AppText>
               <AppText
                 variant="tiny"
-                color={isUser ? 'rgba(255,255,255,0.65)' : theme.colors.textSoft}
-                style={styles.bubbleLabel}
+                color={isUser ? theme.colors.onPrimary : theme.colors.textSoft}
+                style={[styles.bubbleLabel, isUser && { opacity: 0.7 }]}
               >
                 {isUser ? 'You' : 'Practice partner'}
               </AppText>

@@ -11,8 +11,6 @@ export type PracticeMode =
   | 'quiz'
   | 'fill_blank'
   | 'write_sentence'
-  | 'translate_hi_en'
-  | 'translate_en_hi'
   | 'revision'
   | 'speak'
   | 'scenario'
@@ -267,6 +265,9 @@ export interface GrammarLesson {
   title: string;
   subtitle: string;
   minutes: number;
+  level: 'Start here' | 'Everyday' | 'Go deeper';
+  easyIntro: string;
+  remember: string;
   rules: Array<{ heading: string; explanation: string; example: string; hindi?: string }>;
   commonMistakes: Array<{ wrong: string; right: string; why: string }>;
   quiz: GrammarQuizQuestion[];

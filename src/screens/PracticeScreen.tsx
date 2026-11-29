@@ -13,6 +13,7 @@ import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { SectionHeader } from '../components/SectionHeader';
+import { HeroBackdrop } from '../components/HeroBackdrop';
 import type { DashboardStats } from '../types';
 
 interface Action {
@@ -81,22 +82,6 @@ export function PracticeScreen() {
       onPress: () => navigation.push({ name: 'writeSentence' }),
     },
     {
-      key: 'hi-en',
-      title: 'Hindi → English',
-      detail: 'Recall the English word or phrase from its Hindi meaning.',
-      icon: 'swap-horizontal-outline',
-      tone: 'primary',
-      onPress: () => navigation.push({ name: 'translate', direction: 'hi-en' }),
-    },
-    {
-      key: 'en-hi',
-      title: 'English → Hindi',
-      detail: 'Check that you understand the meaning, not just the spelling.',
-      icon: 'language-outline',
-      tone: 'accent',
-      onPress: () => navigation.push({ name: 'translate', direction: 'en-hi' }),
-    },
-    {
       key: 'revision',
       title: 'Spaced revision',
       detail: 'Review only the words that are due, then rate your recall.',
@@ -108,10 +93,18 @@ export function PracticeScreen() {
     {
       key: 'grammar',
       title: 'Grammar lessons',
-      detail: 'Short lessons built around common Indian-office mistakes.',
+      detail: 'Easy lessons with simple words, office examples, and a quick check.',
       icon: 'school-outline',
       tone: 'success',
       onPress: () => navigation.push({ name: 'grammar' }),
+    },
+    {
+      key: 'speak',
+      title: 'Speaking warm-up',
+      detail: 'Listen, repeat, and record one short office sentence.',
+      icon: 'mic-outline',
+      tone: 'accent',
+      onPress: () => navigation.switchTab('speak'),
     },
     {
       key: 'scenarios',
@@ -134,14 +127,31 @@ export function PracticeScreen() {
 
   return (
     <Screen title="Practice" subtitle="Use the words, not just recognise them.">
-      <Card style={[styles.hero, { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary }]}>
+      <Card
+        style={[
+          styles.hero,
+          {
+            backgroundColor: theme.colors.hero,
+            borderColor: theme.colors.hero,
+            shadowColor: theme.colors.hero,
+            shadowOpacity: theme.dark ? 0.5 : 0.24,
+          },
+        ]}
+      >
+        <HeroBackdrop />
         <View style={styles.heroText}>
-          <AppText variant="subheading" color={theme.colors.primary}>
+          <View style={styles.heroLabelRow}>
+            <Ionicons name="flash" size={13} color={theme.colors.accent} />
+            <AppText variant="tiny" color={theme.colors.heroMuted}>
+              READY TO PRACTISE
+            </AppText>
+          </View>
+          <AppText variant="subheading" color={theme.colors.onHero}>
             {stats && stats.dueCount > 0
               ? `${stats.dueCount} word${stats.dueCount === 1 ? '' : 's'} ready for revision`
               : 'Build a small daily practice habit'}
           </AppText>
-          <AppText variant="small" color={theme.colors.textMuted}>
+          <AppText variant="small" color={theme.colors.heroMuted}>
             {stats
               ? `${stats.studiedToday} studied today · ${stats.quizCorrectToday}/${stats.quizTotalToday || 0} quiz answers correct`
               : 'Loading today’s activity…'}
@@ -152,6 +162,7 @@ export function PracticeScreen() {
           onPress={startRevision}
           loading={busy === 'revision'}
           icon="refresh"
+          variant="onPrimary"
         />
       </Card>
 
@@ -164,7 +175,11 @@ export function PracticeScreen() {
         </Card>
       ) : null}
 
-      <SectionHeader title="Practice modes" subtitle="Every mode records real answers to your progress." />
+      <SectionHeader
+        title="Practice modes"
+        subtitle="Every mode records real answers to your progress."
+        icon="apps-outline"
+      />
       <View style={styles.grid}>
         {actions.map((action) => {
           const color =
@@ -195,7 +210,10 @@ export function PracticeScreen() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.colors.border,
+                  shadowColor: theme.colors.shadow,
+                  shadowOpacity: theme.dark ? 0.3 : 0.06,
                   opacity: pressed ? 0.8 : 1,
+                  transform: [{ scale: pressed ? 0.985 : 1 }],
                 },
               ]}
             >
@@ -209,6 +227,12 @@ export function PracticeScreen() {
               <AppText variant="small" color={theme.colors.textMuted}>
                 {action.detail}
               </AppText>
+              <View style={styles.tileCta}>
+                <AppText variant="tiny" color={theme.colors.textMuted}>
+                  Start practice
+                </AppText>
+                <Ionicons name="arrow-forward" size={14} color={color} />
+              </View>
             </Pressable>
           );
         })}
@@ -240,17 +264,29 @@ export function PracticeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 14, padding: 16 },
-  heroText: { gap: 4 },
+  hero: {
+    gap: 14,
+    padding: 18,
+    overflow: 'hidden',
+    borderWidth: 1,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 4,
+  },
+  heroText: { gap: 5 },
+  heroLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 2 },
   error: { marginTop: 12, gap: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: {
     width: '48%',
     flexGrow: 1,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 14,
     gap: 7,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
   tileTop: {
     flexDirection: 'row',
@@ -260,11 +296,17 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   icon: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tileCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
   },
   note: { marginTop: 18, gap: 10 },
   noteRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

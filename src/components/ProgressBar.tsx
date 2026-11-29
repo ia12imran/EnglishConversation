@@ -5,11 +5,13 @@ import { useTheme } from '../theme/ThemeProvider';
 export function ProgressBar({
   value,
   color,
+  trackColor,
   height = 8,
   style,
 }: {
   value: number;
   color?: string;
+  trackColor?: string;
   height?: number;
   style?: ViewStyle;
 }) {
@@ -21,7 +23,7 @@ export function ProgressBar({
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
       style={[
         styles.track,
-        { backgroundColor: theme.colors.surfaceStrong, height, borderRadius: height / 2 },
+        { backgroundColor: trackColor ?? theme.colors.surfaceStrong, height, borderRadius: height / 2 },
         style,
       ]}
     >

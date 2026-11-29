@@ -108,6 +108,9 @@ export function Button({
           opacity: isDisabled ? 0.5 : pressed ? 0.82 : 1,
           transform: [{ scale: pressed && !isDisabled ? 0.99 : 1 }],
         },
+        (variant === 'primary' || variant === 'danger') && styles.elevated,
+        variant === 'primary' && { shadowColor: theme.colors.primary },
+        variant === 'danger' && { shadowColor: theme.colors.danger },
         fullWidth && styles.fullWidth,
         style,
       ]}
@@ -128,11 +131,17 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+  },
+  elevated: {
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
   },
   fullWidth: {
     alignSelf: 'stretch',

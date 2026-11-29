@@ -2,11 +2,13 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { STARTER_WORDS } from '../content/starterWords';
 import { normalizeWord } from '../lib/normalize';
 
-const SEED_VERSION = 1;
+const SEED_VERSION = 3;
 
 /**
- * Adds the authored starter pack exactly once. All progress values start at zero;
- * nothing is marked as learned or mastered without the learner's real activity.
+ * Adds the authored starter packs exactly once per version. Existing words are
+ * skipped, so upgrading from version 1 only inserts the newly added words.
+ * All progress values start at zero; nothing is marked as learned or mastered
+ * without the learner's real activity.
  */
 export async function seedStarterPack(db: SQLiteDatabase): Promise<void> {
   const existing = await db.getFirstAsync<{ value: string }>(

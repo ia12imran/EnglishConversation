@@ -1,4 +1,6 @@
 import type { ExampleContext, ContentSource } from '../types';
+import { CONVERSATION_WORDS } from './conversationWords';
+import { EXTRA_WORDS } from './extraWords';
 
 export interface SeedExample {
   context: ExampleContext;
@@ -25,10 +27,11 @@ const e = (context: ExampleContext, english: string, hindi: string): SeedExample
 });
 
 /**
- * A hand-curated starter pack. These 50 entries are fully authored content.
+ * The first 50 entries are a hand-curated starter pack with fully authored content.
+ * A second pack in extraWords.ts adds 50 more office-conversation words.
  * Bulk-imported words are marked as "imported" and never receive invented meanings.
  */
-export const STARTER_WORDS: SeedWord[] = [
+const CURATED_WORDS: SeedWord[] = [
   {
     word: 'comply',
     hindiMeaning: 'पालन करना',
@@ -780,5 +783,7 @@ export const STARTER_WORDS: SeedWord[] = [
     ],
   },
 ];
+
+export const STARTER_WORDS: SeedWord[] = [...CURATED_WORDS, ...EXTRA_WORDS, ...CONVERSATION_WORDS];
 
 export const STARTER_CONTENT_SOURCE: ContentSource = 'curated';

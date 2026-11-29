@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeProvider';
@@ -16,18 +16,41 @@ import {
 } from '../services/speechRecognition';
 import { speakEnglish, stopSpeaking } from '../services/tts';
 import { CONTEXT_LABELS } from '../constants';
-import type { Example, VocabularyWord } from '../types';
+import type { Example, ExampleContext, VocabularyWord } from '../types';
 import { Screen } from '../components/Screen';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { Chip } from '../components/Chip';
 import { EmptyState } from '../components/EmptyState';
+import { HeroBackdrop } from '../components/HeroBackdrop';
+import { ProgressBar } from '../components/ProgressBar';
+
+type Level = 'everyday' | 'office' | 'qa';
 
 interface SpeakItem {
   word: VocabularyWord;
-  example: Example | null;
+  example: Example;
   text: string;
+  level: Level;
+}
+
+const LEVELS: Array<{
+  key: Level;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  detail: string;
+}> = [
+  { key: 'everyday', label: 'Everyday', icon: 'sunny-outline', detail: 'Short daily office sentences' },
+  { key: 'office', label: 'Office', icon: 'briefcase-outline', detail: 'Meetings, calls, and email' },
+  { key: 'qa', label: 'QA', icon: 'bug-outline', detail: 'Testing and release updates' },
+];
+
+function levelForContext(context: ExampleContext): Level {
+  if (context === 'qa') return 'qa';
+  if (context === 'meeting' || context === 'email') return 'office';
+  return 'everyday';
 }
 
 export function SpeakScreen() {
@@ -35,13 +58,22 @@ export function SpeakScreen() {
   const { settings } = useAppSettings();
   const navigation = useNavigation();
   const state = useAsync<SpeakItem[]>(async () => {
-    const words = await getRandomWordsWithExamples(18);
-    return words.map((word) => {
-      const example = word.examples[0] ?? null;
-      return { word, example, text: example?.english ?? word.word };
-    });
+    const words = await getRandomWordsWithExamples(30);
+    const items: SpeakItem[] = [];
+    for (const word of words) {
+      for (const example of word.examples) {
+        items.push({
+          word,
+          example,
+          text: example.english,
+          level: levelForContext(example.context),
+        });
+      }
+    }
+    return items;
   }, []);
 
+  const [level, setLevel] = useState<Level>('everyday');
   const [index, setIndex] = useState(0);
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -53,7 +85,14 @@ export function SpeakScreen() {
   const recordedRef = useRef(false);
   const supported = isSpeechRecognitionSupported();
 
-  const items = state.data ?? [];
+  const allItems = state.data ?? [];
+  const items = useMemo(() => allItems.filter((entry) => entry.level === level), [allItems, level]);
+  const counts = useMemo(() => {
+    const next: Record<Level, number> = { everyday: 0, office: 0, qa: 0 };
+    for (const entry of allItems) next[entry.level] += 1;
+    return next;
+  }, [allItems]);
+  const activeLevel = LEVELS.find((entry) => entry.key === level) ?? LEVELS[0];
   const item = items[index];
 
   useEffect(() => {
@@ -182,7 +221,7 @@ export function SpeakScreen() {
       setRecorded(true);
       Alert.alert(
         'Practice noted',
-        'No speaking score was created because this was self-reported. Use microphone practice in a native development build for word-match feedback.',
+        'No speaking score was created because this was self-reported. Use microphone practice for word-match feedback.',
       );
     } catch (err) {
       Alert.alert('Could not save', err instanceof Error ? err.message : 'Try again.');
@@ -191,7 +230,18 @@ export function SpeakScreen() {
 
   const changeItem = (nextIndex: number) => {
     resetAttempt();
-    setIndex(nextIndex);
+    setIndex(Math.max(0, Math.min(items.length - 1, nextIndex)));
+  };
+
+  const changeLevel = (next: Level) => {
+    resetAttempt();
+    setLevel(next);
+    setIndex(0);
+  };
+
+  const listen = (slow = false) => {
+    if (!item) return;
+    void speakEnglish(item.text, slow ? Math.max(0.5, settings.ttsRate * 0.7) : settings.ttsRate);
   };
 
   if (state.loading) {
@@ -207,7 +257,7 @@ export function SpeakScreen() {
     );
   }
 
-  if (!item) {
+  if (allItems.length === 0) {
     return (
       <Screen title="Speak" subtitle="Build confidence with short work sentences.">
         <Card>
@@ -223,8 +273,84 @@ export function SpeakScreen() {
     );
   }
 
+  if (!item) {
+    return (
+      <Screen title="Speak" subtitle="Build confidence with short work sentences.">
+        <Card>
+          <EmptyState
+            icon="mic-outline"
+            title="No sentences in this level"
+            message="Try another level. Everyday has the shortest sentences, and QA has testing updates."
+            actionLabel="Show everyday sentences"
+            onAction={() => changeLevel('everyday')}
+          />
+        </Card>
+      </Screen>
+    );
+  }
+
+  const progress = items.length <= 1 ? 1 : index / (items.length - 1);
+
   return (
-    <Screen title="Speak" subtitle="Say a real work sentence aloud.">
+    <Screen title="Speak" subtitle="Listen, repeat, then record one work sentence.">
+      <Card
+        style={[
+          styles.hero,
+          {
+            backgroundColor: theme.colors.hero,
+            borderColor: theme.colors.hero,
+            shadowColor: theme.colors.hero,
+            shadowOpacity: theme.dark ? 0.5 : 0.24,
+          },
+        ]}
+      >
+        <HeroBackdrop />
+        <View style={styles.heroTop}>
+          <View style={styles.heroLabelRow}>
+            <Ionicons name="mic" size={13} color={theme.colors.accent} />
+            <AppText variant="tiny" color={theme.colors.heroMuted}>
+              SPEAK WITH CONFIDENCE
+            </AppText>
+          </View>
+          <Badge label={`${items.length} sentences`} tone="warning" />
+        </View>
+        <AppText variant="title" color={theme.colors.onHero} style={styles.heroTitle}>
+          {activeLevel.label} speaking
+        </AppText>
+        <AppText variant="small" color={theme.colors.heroMuted}>
+          {activeLevel.detail}. Listen once, say it aloud twice, then record. Short sentences build
+          fluency faster than long ones.
+        </AppText>
+        <View style={styles.steps}>
+          {[
+            { icon: 'headset-outline' as const, label: 'Listen' },
+            { icon: 'repeat-outline' as const, label: 'Repeat' },
+            { icon: 'mic-outline' as const, label: 'Record' },
+          ].map((step, stepIndex) => (
+            <View key={step.label} style={styles.step}>
+              <View style={styles.stepIcon}>
+                <Ionicons name={step.icon} size={16} color={theme.colors.onHero} />
+              </View>
+              <AppText variant="tiny" color={theme.colors.heroMuted}>
+                {stepIndex + 1}. {step.label}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <View style={styles.levelRow}>
+        {LEVELS.map((entry) => (
+          <Chip
+            key={entry.key}
+            label={`${entry.label} (${counts[entry.key]})`}
+            icon={entry.icon}
+            selected={level === entry.key}
+            onPress={() => changeLevel(entry.key)}
+          />
+        ))}
+      </View>
+
       <Card
         style={[
           styles.supportCard,
@@ -237,52 +363,56 @@ export function SpeakScreen() {
         <View style={styles.supportRow}>
           <Ionicons
             name={supported ? 'mic-circle-outline' : 'information-circle-outline'}
-            size={20}
+            size={19}
             color={supported ? theme.colors.success : theme.colors.warning}
           />
           <AppText variant="smallStrong" style={styles.supportText}>
             {supported
               ? 'Microphone word-match practice is available.'
               : Platform.OS === 'web'
-                ? 'Microphone practice is not supported in this browser.'
+                ? 'Listening mode is available in this browser.'
                 : 'Listening mode only in this build.'}
           </AppText>
         </View>
         <AppText variant="small" color={theme.colors.textMuted}>
           {supported
             ? 'The app compares recognized words with the target sentence. It does not score pronunciation, accent, or fluency.'
-            : Platform.OS === 'web'
-              ? 'Use Chrome or Edge over HTTPS (localhost works). You can still play the sentence and practise aloud.'
-              : 'Speech recognition needs a native development build. You can still play the sentence and practise aloud.'}
+            : 'You can still play the sentence, repeat it aloud, and mark self-practice. Use Chrome or Edge over HTTPS for microphone scoring.'}
         </AppText>
-        {!supported && Platform.OS !== 'web' ? (
-          <Button
-            label="About speech recognition"
-            variant="secondary"
-            icon="construct-outline"
-            onPress={() => navigation.switchTab('settings')}
-          />
-        ) : null}
       </Card>
+
+      <View style={styles.progressRow}>
+        <AppText variant="tiny" color={theme.colors.textSoft}>
+          SENTENCE {index + 1} OF {items.length}
+        </AppText>
+        <AppText variant="tiny" color={theme.colors.textSoft}>
+          {Math.round(progress * 100)}%
+        </AppText>
+      </View>
+      <ProgressBar value={progress} height={6} />
 
       <View style={styles.navRow}>
         <Pressable
-          onPress={() => changeItem(Math.max(0, index - 1))}
+          onPress={() => changeItem(index - 1)}
           disabled={index === 0}
           accessibilityRole="button"
           accessibilityLabel="Previous sentence"
           style={({ pressed }) => [
             styles.navButton,
-            { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, opacity: index === 0 ? 0.4 : pressed ? 0.7 : 1 },
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+              opacity: index === 0 ? 0.4 : pressed ? 0.7 : 1,
+            },
           ]}
         >
           <Ionicons name="chevron-back" size={19} color={theme.colors.text} />
         </Pressable>
         <AppText variant="small" color={theme.colors.textMuted}>
-          {index + 1} of {items.length}
+          {item.word.word}
         </AppText>
         <Pressable
-          onPress={() => changeItem(Math.min(items.length - 1, index + 1))}
+          onPress={() => changeItem(index + 1)}
           disabled={index === items.length - 1}
           accessibilityRole="button"
           accessibilityLabel="Next sentence"
@@ -301,33 +431,54 @@ export function SpeakScreen() {
 
       <Card style={styles.targetCard}>
         <View style={styles.targetHeader}>
-          <Badge
-            label={item.example ? CONTEXT_LABELS[item.example.context] ?? item.example.context : 'Word'}
-            tone="primary"
-          />
-          <Pressable
-            onPress={() => speakEnglish(item.text, settings.ttsRate)}
-            accessibilityRole="button"
-            accessibilityLabel="Play the sentence"
-            style={({ pressed }) => [
-              styles.playButton,
-              { backgroundColor: theme.colors.primarySoft, opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Ionicons name="volume-high" size={22} color={theme.colors.primary} />
-          </Pressable>
+          <Badge label={CONTEXT_LABELS[item.example.context] ?? item.example.context} tone="primary" />
+          <View style={styles.listenRow}>
+            <Pressable
+              onPress={() => listen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Play the sentence slowly"
+              style={({ pressed }) => [
+                styles.smallButton,
+                { backgroundColor: theme.colors.accentSoft, opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <Ionicons name="volume-low" size={16} color={theme.colors.accentText} />
+              <AppText variant="tiny" color={theme.colors.accentText}>
+                Slow
+              </AppText>
+            </Pressable>
+            <Pressable
+              onPress={() => listen(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Play the sentence"
+              style={({ pressed }) => [
+                styles.playButton,
+                { backgroundColor: theme.colors.primarySoft, opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <Ionicons name="volume-high" size={22} color={theme.colors.primary} />
+            </Pressable>
+          </View>
         </View>
         <AppText variant="heading" style={styles.target}>
           {item.text}
         </AppText>
-        {settings.showHindi && item.example?.hindi ? (
+        {settings.showHindi && item.example.hindi ? (
           <AppText variant="small" color={theme.colors.textMuted}>
             {item.example.hindi}
           </AppText>
         ) : null}
-        <AppText variant="tiny" color={theme.colors.textSoft}>
-          Target word: {item.word.word} · listen once, then say it at a comfortable speed.
-        </AppText>
+        <View style={styles.wordRow}>
+          <Badge label={item.word.word} tone="success" />
+          {item.word.partOfSpeech ? (
+            <Badge label={item.word.partOfSpeech} tone="neutral" />
+          ) : null}
+        </View>
+        {item.word.definition ? (
+          <AppText variant="small" color={theme.colors.textMuted}>
+            {item.word.definition}
+          </AppText>
+        ) : null}
       </Card>
 
       <View style={styles.recordArea}>
@@ -349,6 +500,9 @@ export function SpeakScreen() {
         <AppText variant="smallStrong" color={listening ? theme.colors.danger : theme.colors.text}>
           {listening ? 'Listening… tap to stop' : 'Tap to record'}
         </AppText>
+        <AppText variant="tiny" color={theme.colors.textSoft} align="center">
+          Speak at a normal speed. Do not worry about a perfect accent.
+        </AppText>
         {listening && partial ? (
           <AppText variant="small" color={theme.colors.textMuted} align="center">
             “{partial}”
@@ -367,7 +521,7 @@ export function SpeakScreen() {
       {comparison ? (
         <Card style={styles.resultCard}>
           <View style={styles.resultHeader}>
-            <View>
+            <View style={styles.flex}>
               <AppText variant="smallStrong">Word-match result</AppText>
               <AppText variant="tiny" color={theme.colors.textSoft}>
                 Recognized words: “{transcript}”
@@ -412,7 +566,7 @@ export function SpeakScreen() {
               label="Next sentence"
               variant="secondary"
               icon="arrow-forward"
-              onPress={() => changeItem(Math.min(items.length - 1, index + 1))}
+              onPress={() => changeItem(index + 1)}
               style={styles.flex}
             />
           </View>
@@ -426,6 +580,19 @@ export function SpeakScreen() {
         onPress={noteManualPractice}
         style={styles.manual}
       />
+
+      <Card style={styles.tipCard}>
+        <View style={styles.tipRow}>
+          <Ionicons name="bulb-outline" size={19} color={theme.colors.accentText} />
+          <AppText variant="smallStrong" style={styles.flex}>
+            Three small speaking habits
+          </AppText>
+        </View>
+        <AppText variant="small" color={theme.colors.textMuted}>
+          1. Pause between phrases instead of rushing. 2. Say the key word a little louder. 3. Repeat
+          the same sentence three times before moving on.
+        </AppText>
+      </Card>
 
       <Card style={styles.linksCard}>
         <AppText variant="subheading">Practise a full conversation</AppText>
@@ -455,41 +622,37 @@ export function SpeakScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 30 },
-  supportCard: { gap: 8, borderWidth: 1, padding: 14 },
+  flex: { flex: 1 },
+  hero: { gap: 9, padding: 18, overflow: 'hidden', borderWidth: 1, shadowRadius: 20, shadowOffset: { width: 0, height: 9 }, elevation: 4 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  heroLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  heroTitle: { fontSize: 25, lineHeight: 31 },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 4 },
+  stepIcon: { width: 26, height: 26, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.16)' },
+  levelRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 13 },
+  supportCard: { gap: 6, borderWidth: 1, padding: 13, marginTop: 12 },
   supportRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   supportText: { flex: 1 },
-  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 14 },
-  navButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, marginBottom: 6 },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 8 },
+  navButton: { width: 40, height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   targetCard: { marginTop: 10, gap: 9, padding: 18 },
-  targetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  targetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  listenRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  smallButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10 },
   playButton: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   target: { fontSize: 22, lineHeight: 30 },
-  recordArea: { alignItems: 'center', gap: 9, marginTop: 20 },
-  micButton: {
-    width: 78,
-    height: 78,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 4,
-  },
+  wordRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
+  recordArea: { alignItems: 'center', gap: 7, marginTop: 20 },
+  micButton: { width: 78, height: 78, borderRadius: 28, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
   errorCard: { marginTop: 14, borderWidth: 1 },
   resultCard: { marginTop: 16, gap: 8 },
   resultHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
   resultActions: { flexDirection: 'row', gap: 9, marginTop: 8 },
-  flex: { flex: 1 },
   manual: { marginTop: 6 },
-  linksCard: { marginTop: 14, gap: 8 },
+  tipCard: { marginTop: 12, gap: 7 },
+  tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  linksCard: { marginTop: 12, gap: 8 },
   linkRow: { flexDirection: 'row', gap: 9, marginTop: 2 },
 });

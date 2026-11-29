@@ -6,6 +6,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Is, am, are, was, were',
     subtitle: 'The small verbs that carry a lot of meaning.',
     minutes: 6,
+    level: 'Start here',
+    easyIntro: 'Be words (am, is, are, was, were) connect a person or thing to a description. Learn one pattern and you can introduce yourself, your role, and your work.',
+    remember: 'One subject gets one be word: I am, she is, they are.',
     rules: [
       {
         heading: 'Use am with I, is with he/she/it, are with we/they/you',
@@ -57,6 +60,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Do, does, and did',
     subtitle: 'Questions, negatives, and emphasis.',
     minutes: 6,
+    level: 'Start here',
+    easyIntro: 'Use do, does, or did to ask questions and make negative sentences. The main verb stays in its simple form.',
+    remember: 'After do, does, or did, use the base verb: Did you test?',
     rules: [
       {
         heading: 'Use do/does in present questions and negatives',
@@ -108,6 +114,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Have, has, and had',
     subtitle: 'Possession, experience, and completed actions.',
     minutes: 7,
+    level: 'Start here',
+    easyIntro: 'Have and has show what you hold now. Had talks about something that happened before another past event.',
+    remember: 'I, we, they, you have; he, she, it has.',
     rules: [
       {
         heading: 'Have/has for possession and current states',
@@ -159,6 +168,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Get and be',
     subtitle: 'Natural actions and passive voice.',
     minutes: 5,
+    level: 'Everyday',
+    easyIntro: 'Get is friendly and common in speech. Be is clearer in reports, email, and formal updates.',
+    remember: 'Use be for formal writing; use get for everyday conversation.',
     rules: [
       {
         heading: '“Get” often means receive, obtain, or become',
@@ -210,6 +222,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Can, could, should, would, must',
     subtitle: 'Ability, advice, requests, and obligation.',
     minutes: 8,
+    level: 'Start here',
+    easyIntro: 'Modal verbs add meaning to the main verb: ability, advice, requests, or obligation. The main verb never changes.',
+    remember: 'Modal plus base verb: can do, should send, must finish.',
     rules: [
       {
         heading: 'Can/could for ability and possibility',
@@ -261,6 +276,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Present simple, continuous, and perfect',
     subtitle: 'Habits vs. now vs. progress up to now.',
     minutes: 7,
+    level: 'Everyday',
+    easyIntro: 'Pick the present tense by meaning: a habit, something happening now, or progress up to now.',
+    remember: 'Habit uses simple; now uses -ing; until now uses have or has plus past participle.',
     rules: [
       {
         heading: 'Present simple for routines and facts',
@@ -312,6 +330,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Past simple, continuous, and perfect',
     subtitle: 'Put past events in the right order.',
     minutes: 7,
+    level: 'Everyday',
+    easyIntro: 'Use past tenses to tell what happened. The order of events decides which past form to use.',
+    remember: 'Finished event uses past simple; background action uses was or were plus -ing; earlier event uses had plus past participle.',
     rules: [
       {
         heading: 'Past simple for finished actions',
@@ -363,6 +384,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Future forms',
     subtitle: 'Will, going to, and present continuous.',
     minutes: 7,
+    level: 'Everyday',
+    easyIntro: 'Use will for a quick decision or a promise. Use going to for a plan you already made.',
+    remember: 'Quick decision or promise uses will; planned action uses going to.',
     rules: [
       {
         heading: 'Will for decisions, offers, and predictions',
@@ -414,6 +438,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Articles: a, an, and the',
     subtitle: 'When to be specific and when not to be.',
     minutes: 6,
+    level: 'Start here',
+    easyIntro: 'A and an mean one of many. The means a specific one. General plurals need no article.',
+    remember: 'New thing uses a or an; known thing uses the; general plural uses no article.',
     rules: [
       {
         heading: 'Use a/an for one non-specific singular noun',
@@ -465,6 +492,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Prepositions for work',
     subtitle: 'In, on, at, for, since, with, and to.',
     minutes: 7,
+    level: 'Start here',
+    easyIntro: 'Small words such as in, on, at, for, and since change the meaning of a sentence. Learn them inside short office phrases.',
+    remember: 'At 10 a.m., on Monday, in July, for two days, since Monday.',
     rules: [
       {
         heading: 'Time: at a clock time, on a day, in a month/year',
@@ -516,6 +546,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Questions and polite requests',
     subtitle: 'Ask clearly without sounding rude.',
     minutes: 7,
+    level: 'Everyday',
+    easyIntro: 'A clear question puts the helper word first. Add could or would to make a request polite.',
+    remember: 'Helper plus subject plus main verb; use could you or would you mind for polite requests.',
     rules: [
       {
         heading: 'Question order: auxiliary + subject + main verb',
@@ -567,6 +600,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Clear sentence structures',
     subtitle: 'Subject, verb, object, and connectors.',
     minutes: 7,
+    level: 'Everyday',
+    easyIntro: 'A clear sentence has a subject and a verb. Keep one main action per sentence and use connectors to show the relationship.',
+    remember: 'Subject plus verb plus object; use because, so, and although to connect ideas.',
     rules: [
       {
         heading: 'Start with a clear subject and verb',
@@ -618,6 +654,9 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
     title: 'Common Hindi-speaker traps',
     subtitle: 'High-frequency phrases to fix at work.',
     minutes: 8,
+    level: 'Go deeper',
+    easyIntro: 'Some phrases are common in Indian English but unclear internationally. Learn the natural alternatives for email and meetings.',
+    remember: 'Discuss takes no about; reply is clearer than revert; use for with a duration and since with a start point.',
     rules: [
       {
         heading: 'Do not add “about” to discuss',

@@ -36,7 +36,7 @@ export function Screen({
   const navigation = useNavigation();
 
   const header = headerless ? null : (
-    <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+    <View style={[styles.header, { paddingTop: insets.top + 10, backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
       <View style={styles.headerRow}>
         {back ? (
           <Pressable
@@ -74,7 +74,7 @@ export function Screen({
   );
 
   return (
-    <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       {header}
       {scroll ? (
         <ScrollView
@@ -99,7 +99,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: {
     paddingHorizontal: 20,
-    paddingBottom: 8,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerRow: {
     flexDirection: 'row',

@@ -257,10 +257,10 @@ export function WordDetailScreen({ wordId }: { wordId: number }) {
       </View>
       <View style={styles.secondaryActions}>
         <Button
-          label="Translate"
+          label="Listen slowly"
           variant="secondary"
-          icon="language-outline"
-          onPress={() => navigation.push({ name: 'translate', direction: 'hi-en', wordId: word.id })}
+          icon="volume-medium-outline"
+          onPress={() => speakEnglish(word.word, Math.max(0.5, settings.ttsRate * 0.75))}
           style={styles.flex}
         />
         <Button

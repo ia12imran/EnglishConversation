@@ -21,7 +21,7 @@ export function EmptyState({
   const theme = useTheme();
   return (
     <View style={styles.wrapper}>
-      <View style={[styles.icon, { backgroundColor: theme.colors.surfaceAlt }]}>
+      <View style={[styles.icon, { backgroundColor: theme.colors.primarySoft }]}>
         <Ionicons name={icon} size={26} color={theme.colors.primary} />
       </View>
       <AppText variant="subheading" align="center">

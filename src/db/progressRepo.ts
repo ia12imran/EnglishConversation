@@ -81,10 +81,8 @@ async function getProgressForUpdate(db: SQLiteDatabase, wordId: number): Promise
 const MASTERY_DELTA: Record<string, { correct: number; incorrect: number }> = {
   quiz: { correct: 5, incorrect: -7 },
   fill_blank: { correct: 4, incorrect: -6 },
-  translate_hi_en: { correct: 4, incorrect: -4 },
   speak: { correct: 4, incorrect: -3 },
   write_sentence: { correct: 5, incorrect: -4 },
-  translate_en_hi: { correct: 3, incorrect: -3 },
 };
 
 export interface PracticeResultInput {
